@@ -11,7 +11,7 @@ import Post from './Post';
 
 
 function Home() {
-    let { userData, edit, setEdit,posts } = useContext(userDataContext)
+    let { userData, edit, setEdit, posts, getPost, notifications } = useContext(userDataContext)
     let { serverUrl } = useContext(authDataContext);
     let [frontendImage, setFrontendImage] = useState("");
     let [backendImage, setBackendImage] = useState("");
@@ -42,6 +42,7 @@ function Home() {
             setDescription("");
             setBackendImage("");
             setFrontendImage("");
+            getPost();
         } catch (error) {
             console.log(error)
         }
@@ -97,6 +98,16 @@ function Home() {
 
                 </div>
                 <div className='ml-[220px]  mt-[104px] w-full lg:w-[50%] min-h-[200px] '>
+                    {notifications.length > 0 && (
+                        <div className='mb-4 p-3 rounded-xl bg-yellow-100 border border-yellow-300'>
+                            <h3 className='font-semibold'>Notifications</h3>
+                            <ul className='mt-2 text-sm'>
+                                {notifications.map(n => (
+                                    <li key={n.id} className='py-1 border-b border-yellow-200'>{n.message}</li>
+                                ))}
+                            </ul>
+                        </div>
+                    )}
                     <div className='w-full h-[120px] flex items-center justify-center gap-[20px] bg-white shadow-2xl rounded-lg'>
                         <div className='w-[50px] h-[50px] rounded-full overflow-hidden flex items-center justify-center cursor-pointer'>
                             <img className='object-cover' src={userData?.profileImage || null} alt="" />
@@ -106,7 +117,7 @@ function Home() {
 
                     <div className='mt-5'>
                         {posts?.map((post)=>(
-                            <Post key={post._id} post={post}/>
+                            <Post key={post._id} post={post} onUpdate={getPost}/>
                         ))}
                     </div>
                 </div>

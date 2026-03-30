@@ -13,7 +13,7 @@ import axios from "axios";
 function Nav() {
     const [active, setActive] = useState("home");
     let [search, setSearch] = useState(false);
-    let { userData,setUserData } = useContext(userDataContext);
+    let { userData,setUserData, notifications, setNotifications } = useContext(userDataContext);
     let { serverUrl } = useContext(authDataContext);
     let navigate = useNavigate()
     let [showMenu, setShowMenu] = useState(false);
@@ -75,9 +75,17 @@ function Nav() {
                     <BsChatLeftDots className='text-xl' />
                     <div className=' hidden md:block text-xs font-medium'>Messaging</div>
                 </div>
-                <div className={`${navItemClass("notifications")}`} onClick={() => setActive("notifications")}>
-                    <IoIosNotifications className='text-xl' />
+                <div className={`${navItemClass("notifications")}`} onClick={() => { setActive("notifications"); setNotifications([]); }}>
+                    <div className='relative'>
+                        <IoIosNotifications className='text-xl' />
+                        {notifications.length > 0 && (
+                            <span className='absolute -top-2 -right-2 bg-red-600 text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center'>{notifications.length}</span>
+                        )}
+                    </div>
                     <div className='text-xs font-medium hidden md:block'>Notifications</div>
+                </div>
+                <div className='hidden md:flex items-center'>
+                    <button onClick={handleLogOut} className='px-3 py-1 border-red-600 text-red-600 hover:bg-red-600 hover:text-white rounded-full active:scale-95 transition'>Logout</button>
                 </div>
                 <div>
                     <img onClick={() => setShowMenu(!showMenu)} className=' cursor-pointer h-[43px] rounded-full overflow-hidden' src={userData?.profileImage} alt="" />

@@ -9,7 +9,7 @@ import deafultCP from "../assets/defaultcoverimage.png"
 import { authDataContext } from '../Context/AuthContext';
 import axios from "axios";
 function EditProfile() {
-    let { userData, setUserData, edit, setEdit } = useContext(userDataContext)
+    let { userData, setUserData, edit, setEdit, getCurrentUser } = useContext(userDataContext)
     let { serverUrl } = useContext(authDataContext)
     let [firstName, setFirstName] = useState(userData?.firstName || "");
     let [lastName, setLastName] = useState(userData?.lastName || "");
@@ -105,7 +105,10 @@ function EditProfile() {
             }
             let result = await axios.put(serverUrl + "/api/user/updateuser", formdata, { withCredentials: true })
             setUserData(result.data)
-            console.log(result)
+            setFrontendProfileImage(result.data.profileImage || defaultPP)
+            setFrontendCoverImage(result.data.coverImage || deafultCP)
+            console.log("profile update successful", result.data)
+            if (getCurrentUser) await getCurrentUser()
             setEdit(false)
         } catch (error) {
             console.log("ERROR OBJECT:", error);

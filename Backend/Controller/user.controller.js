@@ -40,24 +40,32 @@ export const updateProfile = async (req, res) => {
     if (req.files && req.files.coverImage) {
       coverImage = await uploadOnCloudinary(req.files.coverImage[0].path);
     }
-    let user = await User.findByIdAndUpdate(
-      req.userId,
-      {
-        firstName,
-        lastName,
-        userName,
-        email,
-        headline,
-        skills,
-        education,
-        location,
-        gender,
-        experience,
-        profileImage,
-        coverImage,
-      },
-      { new: true },
-    ).select("-password");
+    let updateData = {
+      firstName,
+      lastName,
+      userName,
+      email,
+      headline,
+      skills,
+      education,
+      location,
+      gender,
+      experience,
+    };
+
+    if (profileImage) updateData.profileImage = profileImage;
+    if (coverImage) updateData.coverImage = coverImage;
+
+    let user = await User.findByIdAndUpdate(req.userId, updateData, {
+      new: true,
+      runValidators: true
+    }).select("-password");
+
+    // if no new profile/cover uploaded, keep existing values
+    if (!profileImage) updateData.profileImage = user.profileImage;
+    if (!coverImage) updateData.coverImage = user.coverImage;
+
+    return res.status(200).json(user);
     return res.status(200).json(user);
   } catch (error) {
     console.log(error);

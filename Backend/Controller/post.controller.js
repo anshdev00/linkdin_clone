@@ -29,6 +29,8 @@ export const getPost = async (req, res) => {
   try {
     let posts = await Post.find()
       .populate("author", "firstName lastName profileImage headline")
+      .populate("like", "firstName lastName")
+      .populate("comment.user", "firstName lastName profileImage")
       .sort({ createdAt: -1 });
     return res.status(200).json(posts);
   } catch (error) {
@@ -37,16 +39,53 @@ export const getPost = async (req, res) => {
 };
 
 // export const toggleLike = async (req,res)=>{
-//     try {
-//         const {postId} = req.params;
-//         const userId = req.user.id;
-//         const post = await Post.findById(postId);
+export const toggleLike = async (req,res)=>{
+    try {
+        const {postId} = req.params;
+        const userId = req.userId;
+        const post = await Post.findById(postId);
 
-//         if(!post){
-//             return res.status(400).json({message:"Post not found"});
-//         }
+        if(!post){
+            return res.status(400).json({message:"Post not found"});
+        }
 
-//     } catch (error) {
+        const isLiked = post.like.includes(userId);
+        if(isLiked){
+            post.like = post.like.filter(id => id.toString() !== userId);
+        } else {
+            post.like.push(userId);
+        }
+        await post.save();
+        return res.status(200).json({message: isLiked ? "Unliked" : "Liked", likes: post.like.length});
+    } catch (error) {
+        return res.status(500).json({message: "Toggle like error"});
+    }
+};
+
+export const addComment = async (req, res) => {
+    try {
+        const { postId } = req.params;
+        const { content } = req.body;
+        const userId = req.userId;
+
+        const post = await Post.findById(postId);
+        if (!post) {
+            return res.status(400).json({ message: "Post not found" });
+        }
+
+        post.comment.push({ content, user: userId });
+        await post.save();
+
+        const updatedPost = await Post.findById(postId)
+            .populate("author", "firstName lastName profileImage headline")
+            .populate("like", "firstName lastName")
+            .populate("comment.user", "firstName lastName profileImage");
+
+        return res.status(200).json(updatedPost);
+    } catch (error) {
+        return res.status(500).json({ message: "Add comment error" });
+    }
+};
         
 //     }
 // }
